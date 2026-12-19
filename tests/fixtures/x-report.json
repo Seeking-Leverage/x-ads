@@ -1,0 +1,16 @@
+{
+  "spend_usd": 84.5,
+  "impressions": 12000,
+  "link_clicks": 210,
+  "site_visits": 147,
+  "landing_page_views": 132,
+  "conversions": {
+    "site_visit": 147,
+    "signup": 18
+  },
+  "placements": {
+    "ALL_ON_TWITTER": { "impressions": 11000, "spend_usd": 78.2 },
+    "SPOTLIGHT": { "impressions": 700, "spend_usd": 4.1 },
+    "TREND": { "impressions": 300, "spend_usd": 2.2 }
+  }
+}

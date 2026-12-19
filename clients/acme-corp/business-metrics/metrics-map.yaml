@@ -1,0 +1,9 @@
+date_column: date
+campaign_column: campaign_id
+ad_group_column: ad_group_id
+utm_campaign_column: utm_campaign
+utm_content_column: utm_content
+outcome_columns:
+  - qualified_leads
+  - paid_conversions
+revenue_column: revenue_usd

@@ -1,0 +1,29 @@
+version: 1
+learnings:
+  - hypothesis_id: h-interest-devtools
+    date_window:
+      from: 2026-11-01
+      to: 2026-11-14
+    settled_status: settled
+    role: sandbox
+    variable_tested: targeting
+    targeting_type: developer-tools
+    creative_angle: workflow
+    outcome: proven
+    optimization_result: Link clicks were sufficient to compare the two sandbox line items.
+    business_result: Qualified leads from this line item beat the keyword control in the imported CSV.
+    takeaway: Keep developer-tools interest targeting as the control for the next creative test.
+    next_step: Isolate a new creative angle on the proven targeting.
+  - hypothesis_id: h-broad-worldwide
+    date_window:
+      from: 2026-10-01
+      to: 2026-10-14
+    settled_status: settled
+    role: sandbox
+    variable_tested: targeting
+    targeting_type: worldwide
+    outcome: disproven
+    optimization_result: Link clicks were cheap and unqualified.
+    business_result: Imported qualified leads stayed near zero.
+    takeaway: Do not repeat worldwide delivery with empty location targeting.
+    next_step: Keep explicit US location targeting on every line item.

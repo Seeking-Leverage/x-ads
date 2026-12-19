@@ -1,0 +1,4 @@
+optimization_metric: link_clicks
+success_metric: qualified_leads
+success_target: 20
+attribution_window: 7d_click

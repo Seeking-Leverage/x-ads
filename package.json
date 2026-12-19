@@ -1,0 +1,33 @@
+{
+  "name": "automated-x-ads-toolkit",
+  "version": "1.0.0",
+  "description": "Public, git-backed CLI harness for safe X Ads experimentation through the hosted X Ads MCP.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "x-ads-check": "./bin/check",
+    "x-ads-launch": "./bin/launch",
+    "x-ads-report": "./bin/report"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "tsx src/cli.ts check",
+    "launch": "tsx src/cli.ts launch",
+    "report": "tsx src/cli.ts report",
+    "hygiene": "tsx src/cli.ts hygiene-check"
+  },
+  "dependencies": {
+    "yaml": "^2.6.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

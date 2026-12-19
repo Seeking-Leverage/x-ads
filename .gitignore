@@ -1,0 +1,19 @@
+node_modules/
+dist/
+coverage/
+.DS_Store
+
+# Secrets
+.env
+**/.env
+!.env.example
+!**/.env.example
+
+# Client runtime artifacts
+clients/*/logs/*.log
+clients/*/business-metrics/*.json
+clients/*/reports/
+clients/*/campaign.next.yaml
+
+# Keep placeholders
+!clients/*/logs/.gitkeep

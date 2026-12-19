@@ -1,0 +1,84 @@
+version: 1
+campaigns:
+  - id: sandbox-website-clicks-us
+    name: Acme Sandbox Website Clicks US
+    role: sandbox
+    objective: WEBSITE_CLICKS
+    funding_instrument_id: fi_0000000000
+    daily_budget_usd: 20
+    total_budget_usd: 200
+    allow_publisher_network: false
+    promoted_only: true
+    line_items:
+      - id: li-interest-devtools
+        name: Interest developer tools US
+        objective: WEBSITE_CLICKS
+        product_type: PROMOTED_TWEETS
+        placements:
+          - ALL_ON_TWITTER
+        daily_budget_usd: 10
+        total_budget_usd: 100
+        goal: LINK_CLICKS
+        bid_strategy: AUTO
+        targeting:
+          locations:
+            - US
+          interests:
+            - developer-tools
+        hypothesis:
+          id: h-interest-devtools
+          variable_tested: targeting
+          statement: Developer-tools interest targeting produces more qualified site visits than a keyword-only control.
+        creatives:
+          - id: cr-workflow
+            text: See the draft-only ads workflow before any spend starts. https://example.com/
+            destination_url: https://example.com/
+            card_headline: Draft ads before spend
+            image: creatives/square.png
+          - id: cr-ceiling
+            text: Spend ceilings belong in code, not in a chat prompt. https://example.com/
+            destination_url: https://example.com/
+            card_headline: Code-enforced spend caps
+            image: creatives/square.png
+          - id: cr-learn
+            text: Log what a test proved, then draft the next batch from that record. https://example.com/
+            destination_url: https://example.com/
+            card_headline: Keep a git learning log
+            image: creatives/square.png
+      - id: li-keyword-analytics
+        name: Keyword ads analytics US
+        objective: WEBSITE_CLICKS
+        product_type: PROMOTED_TWEETS
+        placements:
+          - TWITTER_SEARCH
+          - TWITTER_TIMELINE
+        daily_budget_usd: 10
+        total_budget_usd: 100
+        goal: LINK_CLICKS
+        bid_strategy: AUTO
+        targeting:
+          locations:
+            - US
+          keywords:
+            - ads analytics
+            - campaign reporting
+        hypothesis:
+          id: h-keyword-analytics
+          variable_tested: targeting
+          statement: Search and timeline keyword targeting for ads analytics reaches higher-intent visitors than interest targeting.
+        creatives:
+          - id: cr-report
+            text: Read settled clicks beside site visits before you judge a test. https://example.com/
+            destination_url: https://example.com/
+            card_headline: Settled metrics only
+            image: creatives/square.png
+          - id: cr-join
+            text: Join X delivery metrics to the business outcomes in your own CSV. https://example.com/
+            destination_url: https://example.com/
+            card_headline: Separate click and revenue
+            image: creatives/square.png
+          - id: cr-lag
+            text: Wait for reporting lag windows before you call a result settled. https://example.com/
+            destination_url: https://example.com/
+            card_headline: Respect reporting lag
+            image: creatives/square.png
