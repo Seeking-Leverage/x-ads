@@ -1,3 +1,3 @@
 Follow HARNESS.md and AGENTS.md.
 
-Use the bin/ wrappers for X Ads work. Do not call activate or delete tools. Do not exceed limits.yaml. Create DRAFT entities only, and wait for a human to type go before each write.
+Use the bin/ wrappers for X Ads work. Do not exceed limits.yaml. Create DRAFT entities with bin/launch, activate only with bin/activate, delete only with bin/delete, and wait for a human to type go before each write. Deletes need a second go.

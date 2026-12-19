@@ -4,7 +4,6 @@ import { appendLog } from "../io.js";
 import { redactText, sanitizePayload } from "../redact.js";
 import {
   BUDGET_WRITE_TOOLS,
-  HARD_BLOCKED_TOOLS,
   LAUNCH_WRITE_ALLOWLIST,
   READ_ONLY_ENDPOINT,
   WRITE_ENDPOINT,
@@ -111,11 +110,6 @@ export class McpClient {
   }
 
   assertCallable(tool: string): void {
-    if (HARD_BLOCKED_TOOLS.has(tool) || isDeleteTool(tool)) {
-      throw new McpPolicyError(
-        `Refused: ${tool} is hard-blocked. Activation is human-only in X Ads Manager. Deletes are never allowed; pause instead with explicit human confirmation.`,
-      );
-    }
     if (this.options.mode === "read" && !isReadTool(tool)) {
       throw new McpPolicyError(`Refused: ${tool} is not a read tool. Report commands use ${READ_ONLY_ENDPOINT}.`);
     }
@@ -145,11 +139,14 @@ export class McpClient {
     }
 
     if (isWrite) {
+      const deleting = isDeleteTool(tool);
       const preview = [
         `Write tool: ${tool}`,
         "Sanitized payload:",
         sanitizePayload(payload),
-        'Type "go" to execute this single write:',
+        deleting
+          ? 'Delete is permanent. Type "go" to continue:'
+          : 'Type "go" to execute this single write:',
       ].join("\n");
       this.log(`${new Date().toISOString()} PREVIEW ${tool} ${sanitizePayload(payload)}`);
       if (this.options.dryRun) {
@@ -159,6 +156,14 @@ export class McpClient {
         const ok = await this.confirm(`${preview}\n`);
         if (!ok) {
           throw new McpPolicyError(`Refused: ${tool} was not confirmed with "go".`);
+        }
+        if (deleting) {
+          const confirmedAgain = await this.confirm(
+            `Second confirmation required for ${tool}. Type "go" again to delete:\n`,
+          );
+          if (!confirmedAgain) {
+            throw new McpPolicyError(`Refused: ${tool} was not double-confirmed with "go".`);
+          }
         }
       }
     }

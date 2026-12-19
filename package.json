@@ -10,6 +10,8 @@
   "bin": {
     "x-ads-check": "./bin/check",
     "x-ads-launch": "./bin/launch",
+    "x-ads-activate": "./bin/activate",
+    "x-ads-delete": "./bin/delete",
     "x-ads-report": "./bin/report"
   },
   "scripts": {
@@ -17,6 +19,8 @@
     "test:watch": "vitest",
     "check": "tsx src/cli.ts check",
     "launch": "tsx src/cli.ts launch",
+    "activate": "tsx src/cli.ts activate",
+    "delete": "tsx src/cli.ts delete",
     "report": "tsx src/cli.ts report",
     "hygiene": "tsx src/cli.ts hygiene-check"
   },

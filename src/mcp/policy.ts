@@ -1,9 +1,7 @@
 export const READ_ONLY_ENDPOINT = "https://ads-api.x.com/mcp?read_only=true";
 export const WRITE_ENDPOINT = "https://ads-api.x.com/mcp";
 
-export const HARD_BLOCKED_TOOLS = new Set([
-  "activate_campaign",
-  "activate_line_item",
+export const DELETE_TOOLS = new Set([
   "delete_promoted_post",
   "delete_ads_object",
   "delete_custom_audience",
@@ -83,6 +81,10 @@ export const LAUNCH_WRITE_ALLOWLIST = new Set([
   "create_media_library_item",
 ]);
 
+export const ACTIVATE_WRITE_ALLOWLIST = new Set(["activate_line_item", "activate_campaign"]);
+
+export const DELETE_WRITE_ALLOWLIST = DELETE_TOOLS;
+
 export const BUDGET_WRITE_TOOLS = new Set([
   "create_campaign",
   "create_line_item",
@@ -91,7 +93,7 @@ export const BUDGET_WRITE_TOOLS = new Set([
 ]);
 
 export function isDeleteTool(name: string): boolean {
-  return name.startsWith("delete_") || HARD_BLOCKED_TOOLS.has(name);
+  return name.startsWith("delete_") || DELETE_TOOLS.has(name);
 }
 
 export function isReadTool(name: string): boolean {

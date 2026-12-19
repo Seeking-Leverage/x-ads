@@ -13,7 +13,8 @@ Verified rules only. Sources are official X Ads API and X Ads MCP documentation.
 
 - X Ads MCP creates campaigns and line items in `DRAFT`. Drafts do not spend.
 - List calls need `with_draft=true` to show drafts.
-- Activation uses `activate_campaign` and `activate_line_item`. This harness never calls those tools. A human activates in X Ads Manager.
+- Activation uses `activate_campaign` and `activate_line_item`. This harness calls those tools only through `bin/activate`, after drafts exist in `state.json`.
+- Deletes use tools such as `delete_ads_object`, `delete_promoted_post`, and `delete_card`. This harness calls those tools only through `bin/delete`, and only after two `go` confirmations.
 - `entity_status` values include `DRAFT`, `PAUSED`, and `ACTIVE`.
 
 ## Budgets
@@ -75,6 +76,7 @@ Official objective combinations for on-X placements:
 - Request placements separately: `ALL_ON_TWITTER`, `SPOTLIGHT`, and `TREND`. Query `PUBLISHER_NETWORK` only when that placement is enabled.
 - Analytics end times are exclusive.
 - Link clicks are `url_clicks`. Site visits and landing page views are conversion metrics and should be read beside link clicks.
+- Sandbox analysis is hypothesis-level: join X delivery to imported business rows by campaign id, line item id, and UTM fields. Keep `optimization_metric` and `success_metric` in separate columns.
 - Metrics are finalized after 24 hours, except spend.
 - Spend is generally final within 3 days.
 - Billing data can still change for up to 14 days, including spam filtering.

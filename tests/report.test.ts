@@ -45,6 +45,37 @@ describe("report and metrics", () => {
     expect(report.markdown).toContain("qualified_leads");
     expect((report.json.optimization_metric as { source: string }).source).toBe("x");
     expect((report.json.success_metric as { source: string }).source).toBe("business");
+    expect(report.markdown).toContain("Hypothesis slices");
+    expect(report.markdown).toContain("h-interest-devtools");
+    expect(report.markdown).toContain("h-keyword-analytics");
+    const slices = report.json.slices as Array<{ line_item_id: string; business: { success_metric: number } }>;
+    expect(slices.find((slice) => slice.line_item_id === "li-interest-devtools")?.business.success_metric).toBe(5);
+    expect(slices.find((slice) => slice.line_item_id === "li-keyword-analytics")?.business.success_metric).toBe(1);
+  });
+
+  it("filters hypothesis slices and extra business metrics", async () => {
+    const client = loadClient(ROOT, "acme-corp");
+    const imported = importMetricsFile(
+      clientPath(ROOT, "acme-corp", "business-metrics", "sample-metrics.csv"),
+      client.metricsMap!,
+    );
+    writeJson(clientPath(ROOT, "acme-corp", "business-metrics", "imported.json"), { rows: imported.rows });
+    const fixture = JSON.parse(readFileSync(join(ROOT, "tests/fixtures/x-report.json"), "utf8")) as XReportFixture;
+    const report = await runReport(ROOT, "acme-corp", {
+      from: "2026-11-01",
+      to: "2026-11-14",
+      fixture,
+      by: "line_item",
+      lineItem: "li-interest-devtools",
+      metrics: ["paid_conversions", "revenue"],
+      now: new Date("2026-12-18T12:00:00Z"),
+    });
+    const slices = report.json.slices as Array<{ line_item_id: string }>;
+    expect(slices).toHaveLength(1);
+    expect(slices[0]?.line_item_id).toBe("li-interest-devtools");
+    expect(report.markdown).toContain("paid_conversions");
+    expect(report.markdown).toContain("revenue");
+    expect((report.json.success_metric as { value: number }).value).toBe(5);
   });
 
   it("strips or refuses PII columns", () => {

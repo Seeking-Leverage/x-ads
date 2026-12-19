@@ -5,6 +5,8 @@ import { parseArgs } from "./args.js";
 import { formatFindings, hasErrors } from "./findings.js";
 import { runCheck } from "./check/index.js";
 import { runLaunch } from "./launch.js";
+import { runActivate } from "./activate.js";
+import { runDelete } from "./delete.js";
 import { runReport, type XReportFixture } from "./report.js";
 import { importMetricsFile } from "./metrics.js";
 import { loadClient } from "./client.js";
@@ -17,7 +19,9 @@ function usage(): never {
   process.stderr.write(`Usage:
   bin/check <client> [--offline] [--campaign campaign.yaml]
   bin/launch <client> [--dry-run]
-  bin/report <client> --from YYYY-MM-DD --to YYYY-MM-DD [--fixture path]
+  bin/activate <client> [--dry-run]
+  bin/delete <client> --tool <delete_tool> [--dry-run] [tool flags]
+  bin/report <client> --from YYYY-MM-DD --to YYYY-MM-DD [--fixture path] [--by hypothesis|line_item|campaign|placement|account] [--campaign id] [--line-item id] [--metrics a,b]
   bin/import-metrics <client> --csv <path> [--refuse-pii]
   bin/log-learning <client> --hypothesis-id ... 
   bin/next-draft <client>
@@ -53,12 +57,48 @@ async function main(): Promise<void> {
     return;
   }
 
+  if (command === "activate") {
+    const slug = positionals[0];
+    if (!slug) usage();
+    const dryRun = Boolean(flags["dry-run"]);
+    const result = await runActivate(root, slug, { dryRun, offlineCheck: dryRun || Boolean(flags.offline) });
+    process.stdout.write(
+      `${result.dryRun ? "Dry run complete" : "Activation complete"}: ${result.planned.length} tool call(s).\n`,
+    );
+    return;
+  }
+
+  if (command === "delete") {
+    const slug = positionals[0];
+    const tool = typeof flags.tool === "string" ? flags.tool : positionals[1];
+    if (!slug || !tool) usage();
+    const payload: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(flags)) {
+      if (key === "dry-run" || key === "tool" || key === "offline") continue;
+      payload[key.replaceAll("-", "_")] = value;
+    }
+    const dryRun = Boolean(flags["dry-run"]);
+    const result = await runDelete(root, slug, { dryRun, tool, payload });
+    process.stdout.write(
+      `${result.dryRun ? "Dry run complete" : "Delete complete"}: ${result.planned.length} tool call(s).\n`,
+    );
+    return;
+  }
+
   if (command === "report") {
     const slug = positionals[0];
     if (!slug || typeof flags.from !== "string" || typeof flags.to !== "string") usage();
     const fixture =
       typeof flags.fixture === "string" ? (JSON.parse(readFileSync(flags.fixture, "utf8")) as XReportFixture) : undefined;
-    const report = await runReport(root, slug, { from: flags.from, to: flags.to, fixture });
+    const report = await runReport(root, slug, {
+      from: flags.from,
+      to: flags.to,
+      fixture,
+      by: typeof flags.by === "string" ? flags.by : undefined,
+      campaign: typeof flags.campaign === "string" ? flags.campaign : undefined,
+      lineItem: typeof flags["line-item"] === "string" ? flags["line-item"] : undefined,
+      metrics: typeof flags.metrics === "string" ? flags.metrics.split(",").map((item) => item.trim()).filter(Boolean) : undefined,
+    });
     process.stdout.write(`${report.markdown}\n`);
     return;
   }

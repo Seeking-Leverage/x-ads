@@ -58,6 +58,8 @@ export async function runLaunch(root: string, slug: string, options: LaunchOptio
     cards: { ...check.client.state.cards },
     posts: { ...check.client.state.posts },
     promoted_posts: { ...check.client.state.promoted_posts },
+    activated_campaigns: { ...check.client.state.activated_campaigns },
+    activated_line_items: { ...check.client.state.activated_line_items },
   };
   const planned: Array<{ tool: string; payload: Record<string, unknown> }> = [];
 

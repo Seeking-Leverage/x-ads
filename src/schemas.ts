@@ -167,6 +167,8 @@ export const StateSchema = z.object({
   cards: z.record(z.string()).default({}),
   posts: z.record(z.string()).default({}),
   promoted_posts: z.record(z.string()).default({}),
+  activated_campaigns: z.record(z.boolean()).default({}),
+  activated_line_items: z.record(z.boolean()).default({}),
 });
 
 export type Limits = z.infer<typeof LimitsSchema>;

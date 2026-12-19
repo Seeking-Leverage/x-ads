@@ -1,6 +1,6 @@
 # automated-x-ads-toolkit
 
-A public CLI and git-backed agent harness for X Ads. Campaign intent lives in YAML. Writes go through a wrapper that creates `DRAFT` entities only. Reporting uses the read-only MCP endpoint. Learnings stay in git so the next draft starts from settled results.
+A public CLI and git-backed agent harness for X Ads. Campaign intent lives in YAML. Writes go through a wrapper that creates `DRAFT` entities, then activates them with `bin/activate`. Reporting uses the read-only MCP endpoint. Learnings stay in git so the next draft starts from settled results.
 
 ## Why this harness instead of raw X Ads MCP
 
@@ -10,10 +10,10 @@ Connecting an agent straight to `https://ads-api.x.com/mcp` is fast and stateles
 | --- | --- | --- |
 | Spend ceilings | Token and account limits only | `limits.yaml` is enforced in code before any write is sent |
 | Create status | Server creates `DRAFT` | Wrapper refuses any create that is not `DRAFT` |
-| Activation | `activate_campaign` / `activate_line_item` are callable | Hard-blocked. A human activates in X Ads Manager |
-| Deletes | Delete tools are callable | Every `delete_*` tool is refused. Pause is human-only |
-| Analysis isolation | Easy to reuse a write-capable connection | `bin/report` talks only to `?read_only=true` |
-| Confirmation | Depends on the client | Each write prints a sanitized payload and waits for `go` |
+| Activation | `activate_campaign` / `activate_line_item` are callable | Allowed only through `bin/activate`, after check, ceilings, and `go` |
+| Deletes | Delete tools are callable | Allowed only through `bin/delete`, after two `go` confirmations |
+| Analysis isolation | Easy to reuse a write-capable connection | `bin/report` talks only to `?read_only=true` and slices by hypothesis, line item, campaign, or placement |
+| Confirmation | Depends on the client | Each write prints a sanitized payload and waits for `go`. Deletes wait for a second `go` |
 | Specs | Live in chat history | Versioned `campaign.yaml` under git |
 | Resume | Easy to duplicate creates | `state.json` records returned IDs |
 | Preflight | Agent judgment | `bin/check` applies verified X rules and harness guardrails |
@@ -25,8 +25,8 @@ Connecting an agent straight to `https://ads-api.x.com/mcp` is fast and stateles
 flowchart LR
   spec[campaign.yaml] --> check[bin/check]
   check --> launch[bin/launch DRAFT]
-  launch --> human[Human activates in X Ads Manager]
-  human --> report[bin/report read_only plus CSV business metrics]
+  launch --> activate[bin/activate]
+  activate --> report[bin/report read_only plus CSV business metrics]
   report --> learn[learnings.yaml]
   learn --> next[bin/next-draft]
   next --> spec
@@ -64,13 +64,26 @@ bin/launch acme-corp --dry-run
 bin/launch acme-corp
 ```
 
-Each live write waits for you to type `go`. Campaigns and line items stay in `DRAFT`. Activate them yourself in X Ads Manager.
+Each live write waits for you to type `go`. Campaigns and line items stay in `DRAFT` until you run `bin/activate`.
+
+```bash
+bin/activate acme-corp --dry-run
+bin/activate acme-corp
+```
+
+A delete is a separate command. Preview it, then confirm twice with `go`.
+
+```bash
+bin/delete acme-corp --tool delete_card --card-id card_123 --dry-run
+bin/delete acme-corp --tool delete_card --card-id card_123
+```
 
 5. Import business metrics, report, and log the result.
 
 ```bash
 bin/import-metrics acme-corp --csv clients/acme-corp/business-metrics/sample-metrics.csv
 bin/report acme-corp --from 2026-11-01 --to 2026-11-14 --fixture tests/fixtures/x-report.json
+bin/report acme-corp --from 2026-11-01 --to 2026-11-14 --fixture tests/fixtures/x-report.json --by line_item --line-item li-interest-devtools --metrics paid_conversions,revenue
 bin/log-learning acme-corp --hypothesis-id h-interest-devtools --from 2026-11-01 --to 2026-11-14 --settled-status settled --role sandbox --variable-tested targeting --targeting-type developer-tools --outcome proven --optimization-result "link clicks compared" --business-result "qualified leads beat control" --takeaway "keep this targeting" --next-step "test a new creative angle"
 bin/next-draft acme-corp
 ```
@@ -89,8 +102,10 @@ Create or reuse an X app attached to an Ads Project, then complete the OAuth 2.0
 | --- | --- |
 | `bin/check <client> [--offline]` | Preflight. Creates nothing. |
 | `bin/launch <client> [--dry-run]` | Runs check, then creates missing `DRAFT` entities. |
+| `bin/activate <client> [--dry-run]` | Runs check, then activates launched line items and campaigns. |
+| `bin/delete <client> --tool <delete_tool> [--dry-run]` | Deletes one object after two `go` confirmations. |
 | `bin/import-metrics <client> --csv <path>` | Normalizes a local CSV and drops PII columns. |
-| `bin/report <client> --from --to` | Read-only X metrics joined to business outcomes. |
+| `bin/report <client> --from --to [--by] [--campaign] [--line-item] [--metrics]` | Read-only X metrics joined to business outcomes, sliced by hypothesis by default. |
 | `bin/log-learning <client> ...` | Appends a schema-valid row to `learnings.yaml`. |
 | `bin/next-draft <client>` | Writes `campaign.next.yaml` from proven and disproven learnings. |
 | `bin/hygiene-check` | Fails on secrets, PII, `.env`, logs, or role `winners`. |

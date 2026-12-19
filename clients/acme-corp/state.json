@@ -4,5 +4,7 @@
   "targeting": {},
   "cards": {},
   "posts": {},
-  "promoted_posts": {}
+  "promoted_posts": {},
+  "activated_campaigns": {},
+  "activated_line_items": {}
 }

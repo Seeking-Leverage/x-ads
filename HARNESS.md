@@ -4,11 +4,11 @@ These rules apply to humans and to coding agents.
 
 ## Access
 
-- Reach X Ads only through `bin/check`, `bin/launch`, `bin/report`, and the MCP wrapper in `src/mcp/client.ts`.
+- Reach X Ads only through `bin/check`, `bin/launch`, `bin/activate`, `bin/delete`, `bin/report`, and the MCP wrapper in `src/mcp/client.ts`.
 - Read and report commands use `https://ads-api.x.com/mcp?read_only=true`.
 - Draft-create commands use `https://ads-api.x.com/mcp` and a per-command tool allowlist.
-- Never call `activate_campaign`, `activate_line_item`, or any `delete_*` tool.
-- Never activate, pause, or delete from this repo. Activation happens in X Ads Manager.
+- `bin/launch` never activates. Activation goes through `bin/activate` after launch IDs exist in `state.json`.
+- Delete only with `bin/delete`. Each delete needs two `go` confirmations. Prefer pause when a reversible stop is enough.
 
 ## Spend and drafts
 
@@ -16,7 +16,9 @@ These rules apply to humans and to coding agents.
 - If the file or either cap is missing, refuse and send nothing to X.
 - If a daily or total budget exceeds the ceiling, refuse and send nothing to X.
 - Create campaigns and line items in `DRAFT` only.
+- Activate only with `bin/activate`, after `bin/check` passes and `limits.yaml` is present.
 - Print the tool name and sanitized payload, then wait for the human to type `go` before each write.
+- Deletes need a second `go` after the first confirmation.
 - Do not batch silent writes.
 
 ## Specs
@@ -31,6 +33,7 @@ These rules apply to humans and to coding agents.
 
 - `bin/report` is read-only.
 - Keep `optimization_metric` and `success_metric` in separate columns.
+- Slice reports with `--by hypothesis`, `--campaign`, `--line-item`, and `--metrics`. Default analysis is hypothesis-level.
 - Log settled results with `bin/log-learning`.
 - `bin/next-draft` writes a proposal only. A human reviews it, updates `campaign.yaml`, then runs `bin/check` and `bin/launch`.
 

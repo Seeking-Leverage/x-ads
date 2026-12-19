@@ -12,5 +12,21 @@
     "ALL_ON_TWITTER": { "impressions": 11000, "spend_usd": 78.2 },
     "SPOTLIGHT": { "impressions": 700, "spend_usd": 4.1 },
     "TREND": { "impressions": 300, "spend_usd": 2.2 }
+  },
+  "line_items": {
+    "li-interest-devtools": {
+      "spend_usd": 52,
+      "impressions": 7200,
+      "link_clicks": 130,
+      "site_visits": 95,
+      "landing_page_views": 86
+    },
+    "li-keyword-analytics": {
+      "spend_usd": 32.5,
+      "impressions": 4800,
+      "link_clicks": 80,
+      "site_visits": 52,
+      "landing_page_views": 46
+    }
   }
 }
