@@ -25,30 +25,51 @@ export function loadLimits(root: string, slug: string): Limits {
   return parsed.data;
 }
 
-function asUsd(value: unknown): number | undefined {
-  if (typeof value === "number" && Number.isFinite(value)) {
-    return value > 1000 ? microToUsd(value) : value;
+const DAILY_BUDGET_FIELDS = ["daily_budget_usd", "daily_budget_amount_local_micro", "daily_budget"] as const;
+const TOTAL_BUDGET_FIELDS = ["total_budget_usd", "total_budget_amount_local_micro", "total_budget"] as const;
+
+function parseBudgetNumber(field: string, value: unknown): number {
+  let parsed: number | undefined;
+  if (typeof value === "number") {
+    parsed = value;
+  } else if (typeof value === "string" && value.trim() !== "") {
+    parsed = Number(value);
   }
-  if (typeof value === "string" && value.trim() !== "" && Number.isFinite(Number(value))) {
-    const n = Number(value);
-    return n > 1000 ? microToUsd(n) : n;
+  if (parsed === undefined || !Number.isFinite(parsed) || parsed < 0) {
+    throw new SpendCeilingError(`Refused: ${field} is not a valid budget. No write was sent to X.`);
   }
-  return undefined;
+  return parsed;
+}
+
+function budgetFieldToUsd(field: string, value: unknown): number {
+  const amount = parseBudgetNumber(field, value);
+  if (field.endsWith("_usd")) return amount;
+  if (field.endsWith("_local_micro")) return microToUsd(amount);
+  throw new SpendCeilingError(
+    `Refused: ${field} budget unit is unclear. No write was sent to X.`,
+  );
+}
+
+function largestBudgetUsd(payload: Record<string, unknown>, fields: readonly string[]): number | undefined {
+  let largest: number | undefined;
+  for (const field of fields) {
+    if (!Object.prototype.hasOwnProperty.call(payload, field) || payload[field] === undefined) {
+      continue;
+    }
+    const usd = budgetFieldToUsd(field, payload[field]);
+    largest = largest === undefined ? usd : Math.max(largest, usd);
+  }
+  return largest;
 }
 
 export function extractBudgets(payload: Record<string, unknown>): {
   dailyUsd?: number;
   totalUsd?: number;
 } {
-  const dailyUsd =
-    asUsd(payload.daily_budget_usd) ??
-    asUsd(payload.daily_budget_amount_local_micro) ??
-    asUsd(payload.daily_budget);
-  const totalUsd =
-    asUsd(payload.total_budget_usd) ??
-    asUsd(payload.total_budget_amount_local_micro) ??
-    asUsd(payload.total_budget);
-  return { dailyUsd, totalUsd };
+  return {
+    dailyUsd: largestBudgetUsd(payload, DAILY_BUDGET_FIELDS),
+    totalUsd: largestBudgetUsd(payload, TOTAL_BUDGET_FIELDS),
+  };
 }
 
 export function enforceSpendCeiling(

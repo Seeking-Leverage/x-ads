@@ -1,6 +1,7 @@
 node_modules/
 dist/
 coverage/
+.scratch/
 .DS_Store
 
 # Secrets

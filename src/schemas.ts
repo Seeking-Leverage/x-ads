@@ -161,14 +161,14 @@ export const LearningsFileSchema = z.object({
 });
 
 export const StateSchema = z.object({
-  campaigns: z.record(z.string()).default({}),
-  line_items: z.record(z.string()).default({}),
-  targeting: z.record(z.array(z.string())).default({}),
-  cards: z.record(z.string()).default({}),
-  posts: z.record(z.string()).default({}),
-  promoted_posts: z.record(z.string()).default({}),
-  activated_campaigns: z.record(z.boolean()).default({}),
-  activated_line_items: z.record(z.boolean()).default({}),
+  campaigns: z.record(z.string(), z.string()).default({}),
+  line_items: z.record(z.string(), z.string()).default({}),
+  targeting: z.record(z.string(), z.array(z.string())).default({}),
+  cards: z.record(z.string(), z.string()).default({}),
+  posts: z.record(z.string(), z.string()).default({}),
+  promoted_posts: z.record(z.string(), z.string()).default({}),
+  activated_campaigns: z.record(z.string(), z.boolean()).default({}),
+  activated_line_items: z.record(z.string(), z.boolean()).default({}),
 });
 
 export type Limits = z.infer<typeof LimitsSchema>;
